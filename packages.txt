@@ -20,6 +20,7 @@ ttf-meslo-nerd
 # Apps the keybinds open
 alacritty
 zen-browser-bin
+luciole
 nautilus
 proton-pass
 
