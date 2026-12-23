@@ -1,5 +1,8 @@
 [shell]
 polkit_agent = true
+# Give each app its own systemd scope. Otherwise apps opened from the launcher count as Noctalia's memory,
+# and systemd-oomd kills the bar together with them.
+launch_apps_custom_command = "systemd-run --user --scope --quiet --collect -- $CMD"
 
 # Panels slide out of the bar a little slower (default 1.0), so the slide reads as smooth.
 [shell.animation]
