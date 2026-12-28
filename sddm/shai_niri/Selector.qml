@@ -5,6 +5,7 @@ Item {
     id: selector
 
     property var model
+    property var backdrop
     property string role: "name"
     property int currentIndex: 0
     property string currentText: ""
@@ -34,7 +35,7 @@ Item {
         onClicked: list.visible = !list.visible
     }
 
-    Rectangle {
+    Glass {
         id: list
         visible: false
         anchors.bottom: button.top
@@ -42,10 +43,9 @@ Item {
         anchors.left: button.left
         width: Math.max(180, column.implicitWidth)
         height: column.implicitHeight + 12
-        radius: 12
-        color: "#1b1b1b"
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.14)
+        radius: 18
+        backdrop: selector.backdrop
+        tint: Qt.rgba(0.04, 0.05, 0.08, 0.6)
 
         Column {
             id: column
@@ -69,8 +69,8 @@ Item {
 
                     Rectangle {
                         anchors.fill: parent
-                        radius: 8
-                        color: optionMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                        radius: 12
+                        color: optionMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter

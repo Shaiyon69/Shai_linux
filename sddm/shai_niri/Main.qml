@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 
 Rectangle {
     id: root
@@ -46,6 +47,7 @@ Rectangle {
     }
 
     Image {
+        id: wallpaper
         anchors.fill: parent
         source: config.background ? Qt.resolvedUrl(config.background) : ""
         fillMode: Image.PreserveAspectCrop
@@ -53,15 +55,43 @@ Rectangle {
         cache: false
     }
 
+    // The blurred wallpaper that every glass pane shows. Never drawn directly.
+    MultiEffect {
+        id: blurred
+        anchors.fill: parent
+        source: wallpaper
+        autoPaddingEnabled: false
+        blurEnabled: true
+        blur: 0.35
+        blurMax: 32
+        saturation: 0.2
+    }
+    ShaderEffectSource {
+        id: blurredWallpaper
+        anchors.fill: parent
+        sourceItem: blurred
+        hideSource: true
+        visible: false
+    }
+
     // Only the primary monitor gets the login form. Others show the wallpaper.
     Item {
         anchors.fill: parent
         visible: primaryScreen
 
+        Glass {
+            anchors.fill: center
+            anchors.margins: -36
+            anchors.leftMargin: -56
+            anchors.rightMargin: -56
+            backdrop: blurredWallpaper
+            radius: 40
+        }
+
         Column {
             id: center
             anchors.centerIn: parent
-            anchors.verticalCenterOffset: -Math.round(root.height * 0.04)
+            anchors.verticalCenterOffset: Math.round(root.height * 0.12)
             spacing: 0
 
             Text {
@@ -76,7 +106,7 @@ Rectangle {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Qt.locale().toString(root.now, "dddd, MMMM d")
-                color: "#b8b8b8"
+                color: "#e0e0e0"
                 font.family: "Noto Sans"
                 font.pixelSize: 18
             }
@@ -85,6 +115,7 @@ Rectangle {
 
             Selector {
                 id: users
+                backdrop: blurredWallpaper
                 anchors.horizontalCenter: parent.horizontalCenter
                 model: userModel
                 role: "user"
@@ -100,7 +131,7 @@ Rectangle {
                 width: 340
                 height: 52
                 radius: 26
-                color: Qt.rgba(1, 1, 1, 0.08)
+                color: Qt.rgba(1, 1, 1, 0.12)
                 border.width: 1
                 border.color: root.message !== "" ? "#e8a0a0"
                                                   : password.activeFocus ? Qt.rgba(1, 1, 1, 0.55)
@@ -147,7 +178,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     visible: password.text === ""
                     text: root.busy ? "Signing in…" : "Password"
-                    color: "#8f8f8f"
+                    color: "#d0d0d0"
                     font.family: "Noto Sans"
                     font.pixelSize: 16
                 }
@@ -196,8 +227,15 @@ Rectangle {
             }
         }
 
+        Glass {
+            anchors.fill: sessions
+            anchors.margins: -4
+            backdrop: blurredWallpaper
+        }
+
         Selector {
             id: sessions
+            backdrop: blurredWallpaper
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             anchors.margins: 24
@@ -206,7 +244,15 @@ Rectangle {
             onPicked: password.forceActiveFocus()
         }
 
+        Glass {
+            anchors.fill: power
+            visible: power.width > 0
+            anchors.margins: -4
+            backdrop: blurredWallpaper
+        }
+
         Row {
+            id: power
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 24

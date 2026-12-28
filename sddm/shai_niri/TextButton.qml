@@ -17,8 +17,8 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 8
-        color: mouse.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+        radius: 18
+        color: mouse.containsMouse ? Qt.rgba(1, 1, 1, 0.16) : "transparent"
         border.width: button.activeFocus ? 1 : 0
         border.color: Qt.rgba(1, 1, 1, 0.5)
     }
@@ -26,7 +26,7 @@ Item {
     Text {
         id: label
         anchors.centerIn: parent
-        color: mouse.containsMouse || button.activeFocus ? "#f2f2f2" : "#a8a8a8"
+        color: mouse.containsMouse || button.activeFocus ? "#f2f2f2" : "#e0e0e0"
         font.family: "Noto Sans"
         font.pixelSize: 14
     }
