@@ -10,7 +10,7 @@ output "Xiaomi Corporation Mi Monitor Unknown" {
     scale 1
     position x=0 y=0
     // FreeSync only while a game window (rules.kdl) is shown; always-on flickered on the desktop.
-    variable-refresh-rate on-demand=true
+    // variable-refresh-rate on-demand=true  // off on request (2026-12-18)
 }
 
 // Tablet as a USB second screen (UScreen, 2026-12-27).

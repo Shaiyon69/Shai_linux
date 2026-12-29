@@ -159,9 +159,12 @@ binds {
     Mod+M                               { maximize-window-to-edges; }
 
     // ─── Screenshots ───
-    CTRL+Shift+1                        { screenshot; }
-    CTRL+Shift+2                        { screenshot-screen; }
-    CTRL+Shift+3                        { screenshot-window; }
+    Print                               { screenshot; }
+    Ctrl+Print                          { screenshot-screen; }
+    Alt+Print                           { screenshot-window; }
+    // Aula F75 has no Print key
+    Mod+Ctrl+S                          { screenshot; }
+    Mod+Ctrl+Shift+S                    { screenshot-screen; }
 
     // ─── Emergency Escape Key ───
     // Use this when a fullscreen app blocks your keybinds.
@@ -172,4 +175,6 @@ binds {
     CTRL+ALT+Delete                     { quit; } // Also quits Niri
     Mod+Shift+P                         { power-off-monitors; } // Turn off screens (useful for OLED or privacy)
     Mod+O                               repeat=false { toggle-overview; }
+    Ctrl+F1                             repeat=false hotkey-overlay-title="Chimaera Overlay" { spawn "/home/shaiyon/Applications/chimaera.appimage" "--overlay"; }
+    Ctrl+F2                             repeat=false hotkey-overlay-title="Chimaera Screenshot" { spawn "/home/shaiyon/Applications/chimaera.appimage" "--screenshot"; }
 }

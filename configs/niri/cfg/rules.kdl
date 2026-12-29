@@ -100,3 +100,17 @@ window-rule {
     match app-id="dotnet" title=r#"^Terraria"#
     variable-refresh-rate true
 }
+
+// Chimaera achievement pop-up: card 12 px from the top-right corner (card scaled 0.8 from its corner: right edge at 328 px, top at 42 px in the window), no frame (Wayland ignores its own position).
+window-rule {
+    match app-id="chimaera" title="^Chimaera achievement$"
+    open-floating true
+    open-focused false
+    default-column-width { fixed 360; }
+    default-window-height { fixed 180; }
+    default-floating-position x=-20 y=-30 relative-to="top-right"
+    border { off; }
+    focus-ring { off; }
+    shadow { off; }
+    geometry-corner-radius 0
+}
