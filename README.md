@@ -1,4 +1,4 @@
-# shai_niri
+# Shai_linux
 
 My [niri](https://github.com/YaLTeR/niri) and Umbriel desktops with the [Noctalia](https://noctalia.dev) shell, plus Alacritty, fish and fastfetch configs.
 
@@ -7,7 +7,7 @@ Works on CachyOS and Arch.
 ## Install
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Shaiyon69/shai_niri/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Shaiyon69/Shai_linux/main/install.sh | bash
 ```
 
 It asks which desktop you want (niri, Umbriel or both) and whether to install my apps too. To choose without being asked, add `-s -- --desktop both --apps` after `bash`.
@@ -15,7 +15,7 @@ It asks which desktop you want (niri, Umbriel or both) and whether to install my
 To see what it would change first:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Shaiyon69/shai_niri/main/install.sh | bash -s -- --dry-run
+curl -fsSL https://raw.githubusercontent.com/Shaiyon69/Shai_linux/main/install.sh | bash -s -- --dry-run
 ```
 
 Then log out and choose niri or Umbriel on your login screen.

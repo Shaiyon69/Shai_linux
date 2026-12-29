@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# shai_niri installer: niri and/or Umbriel with Noctalia, Alacritty, fish and fastfetch configs.
+# Shai_linux installer: niri and/or Umbriel with Noctalia, Alacritty, fish and fastfetch configs.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Shaiyon69/shai_niri/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/Shaiyon69/Shai_linux/main/install.sh | bash
 #
 # To pass options through curl:  ... | bash -s -- --dry-run
 #
@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-REPO_URL="${SHAI_NIRI_REPO_URL:-https://github.com/Shaiyon69/shai_niri.git}"
+REPO_URL="${SHAI_NIRI_REPO_URL:-https://github.com/Shaiyon69/Shai_linux.git}"
 
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
