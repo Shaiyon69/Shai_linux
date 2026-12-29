@@ -9,8 +9,6 @@ gamescope
 protonplus
 millennium
 adwsteamgtk
-gale-bin
-nexusmods-app-bin
 openrgb
 linux-wallpaperengine-git
 
