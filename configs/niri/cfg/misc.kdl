@@ -12,8 +12,8 @@
     }
 
     cursor {
-        xcursor-theme "Bibata-Modern-Ice"
-        xcursor-size 24
+        xcursor-theme "Kitty-Cursor"
+        xcursor-size 32
     }
 
     blur {

@@ -14,8 +14,8 @@ QT_QPA_PLATFORM = "wayland"
 QT_QPA_PLATFORMTHEME = "qt6ct"
 QT_WAYLAND_DISABLE_WINDOWDECORATION = "1"
 MANGOHUD = "1"
-XCURSOR_THEME = "Bibata-Modern-Ice"
-XCURSOR_SIZE = "24"
+XCURSOR_THEME = "Kitty-Cursor"
+XCURSOR_SIZE = "32"
 
 [input.keyboard]
 numlock_toggle = true
