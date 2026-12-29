@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run an umbriel action if given (Mod+D, Mod+Shift+O), then pop up the focused workspace's layout.
+[ $# -eq 0 ] || umbriel msg "$@" || exit
+layout=$(umbriel workspaces --json | jq -er '.[] | select(.focused) | .layout | (.[:1] | ascii_upcase) + .[1:]') || exit
+noctalia msg osd-show layout-grid "$layout"

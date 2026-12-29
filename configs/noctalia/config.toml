@@ -91,7 +91,7 @@ pure_black_dark = false
 
 [theme.templates]
 enable_builtin_templates = true
-builtin_ids = ["gtk3", "gtk4", "alacritty", "qt", "niri", "btop", "luciole"]
+builtin_ids = ["gtk3", "gtk4", "alacritty", "qt", "niri", "umbriel", "btop", "luciole"]
 
 # Plugin widgets. Discord hides itself when idle.
 [widget.discord]

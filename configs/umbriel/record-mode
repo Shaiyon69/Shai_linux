@@ -1,0 +1,15 @@
+#!/bin/sh
+# Mod+G: get ready to record (bar hidden, OBS open, games in front); again: show the bar.
+flag="$XDG_RUNTIME_DIR/record-mode"
+if [ -e "$flag" ]; then
+    rm "$flag"
+    noctalia msg bar-show
+    notify-send -a OBS -t 1500 "Recording mode off"
+else
+    touch "$flag"
+    # No activation token, so OBS cannot pull focus away from the games.
+    pgrep -x obs >/dev/null || env -u XDG_ACTIVATION_TOKEN -u DESKTOP_STARTUP_ID setsid -f obs >/dev/null 2>&1
+    umbriel msg workspace-switch 2
+    noctalia msg bar-hide
+    notify-send -a OBS -t 1500 "Recording mode on"
+fi

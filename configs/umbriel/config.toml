@@ -1,0 +1,335 @@
+# Ported from ~/.config/niri (2026-12-28). Check edits: umbriel config validate
+[include.optional]
+files = ["noctalia.toml"]
+
+[general]
+autostart = ["noctalia", "/home/shaiyon/.config/niri/bt-noctalia-sync"]
+focus_on_activate = true
+show_cheatsheet = false
+
+[environment]
+ELECTRON_OZONE_PLATFORM_HINT = "auto"
+QT_QPA_PLATFORM = "wayland"
+QT_QPA_PLATFORMTHEME = "qt6ct"
+QT_WAYLAND_DISABLE_WINDOWDECORATION = "1"
+MANGOHUD = "1"
+XCURSOR_THEME = "Bibata-Modern-Ice"
+XCURSOR_SIZE = "24"
+
+[input.keyboard]
+numlock_toggle = true
+
+[input.touchpad]
+tap = true
+natural_scroll = true
+
+[input.focus]
+follows_mouse = "sloppy"
+hover_raises = false
+
+[workspaces]
+back_and_forth = true
+
+[layout]
+mode = "scrolling"
+gap = 6
+extent_presets = [0.33333, 0.5, 0.66667]
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+center_underfull_strip = false
+
+[appearance]
+border_width = 1
+corner_radius = 10
+
+[appearance.blur]
+radius = 3
+passes = 2
+noise = 0.03
+
+[animation.windows_in]
+duration_ms = 120
+curve = "easeout"
+
+[animation.windows_out]
+duration_ms = 100
+curve = "easeout"
+
+[[workspace]]
+name = "1"
+
+[[workspace]]
+name = "2"
+
+[[workspace]]
+name = "3"
+
+[[workspace]]
+name = "4"
+
+# Top-left corner opens the overview at once, as in niri.
+[hot_corners.top_left]
+enabled = true
+action = "overview-toggle"
+delay_ms = 0
+
+[keybinds]
+# Apps and Noctalia
+"Mod+Shift+Escape" = { action = "cheatsheet-toggle", repeat = false }
+"Mod+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
+"Mod+Return" = { action = "spawn alacritty", repeat = false }
+"Mod+B" = { action = "spawn zen-browser", repeat = false }
+"Mod+E" = { action = "spawn luciole", repeat = false }
+"Mod+F1" = { action = "cheatsheet-toggle", repeat = false }
+"Mod+Shift+Return" = { action = "spawn noctalia msg panel-toggle wallpaper", repeat = false }
+"Mod+S" = { action = "spawn noctalia msg panel-toggle control-center", repeat = false }
+"Mod+X" = { action = "spawn noctalia msg panel-toggle shaiyon/shortcuts:toolbox", repeat = false }
+"Mod+Shift+S" = { action = "spawn noctalia msg settings-toggle", repeat = false }
+"Mod+Space" = { action = "spawn noctalia msg panel-toggle launcher", repeat = false }
+"Mod+V" = { action = "spawn noctalia msg panel-toggle clipboard", repeat = false }
+"Mod+Shift+N" = { action = "spawn noctalia msg panel-toggle noctalia/notes:panel", repeat = false }
+"Mod+Ctrl+N" = { action = "spawn noctalia msg panel-toggle noctalia/notes:panel scratchpad", repeat = false }
+"Mod+N" = { action = "spawn sed -i '/^icon_only = /{s/True/X/;s/False/True/;s/X/False/}' ~/.config/discover_overlay/config.ini", repeat = false }
+"Mod+Alt+L" = { action = "spawn noctalia msg session lock", repeat = false }
+"Mod+Shift+Q" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
+"Ctrl+F1" = { action = "spawn /home/shaiyon/Applications/chimaera.appimage --overlay", repeat = false }
+"Ctrl+F2" = { action = "spawn /home/shaiyon/Applications/chimaera.appimage --screenshot", repeat = false }
+
+# Media and brightness
+"XF86AudioRaiseVolume" = { action = "spawn noctalia msg volume-up", allow_when_locked = true }
+"XF86AudioLowerVolume" = { action = "spawn noctalia msg volume-down", allow_when_locked = true }
+"XF86MonBrightnessUp" = { action = "spawn noctalia msg brightness-up", allow_when_locked = true }
+"XF86MonBrightnessDown" = { action = "spawn noctalia msg brightness-down", allow_when_locked = true }
+"XF86AudioMute" = { action = "spawn noctalia msg volume-mute", allow_when_locked = true, repeat = false }
+"XF86AudioMicMute" = { action = "spawn noctalia msg mic-mute", allow_when_locked = true, repeat = false }
+"XF86AudioNext" = { action = "spawn noctalia msg media next", allow_when_locked = true, repeat = false }
+"XF86AudioPrev" = { action = "spawn noctalia msg media previous", allow_when_locked = true, repeat = false }
+"XF86AudioPlay" = { action = "spawn noctalia msg media play", allow_when_locked = true, repeat = false }
+"XF86AudioPause" = { action = "spawn noctalia msg media stop", allow_when_locked = true, repeat = false }
+
+# Focus and move windows
+"Mod+Q" = { action = "window-close", repeat = false }
+"Mod+Left" = "window-focus-left"
+"Mod+Ctrl+Left" = "column-move-left"
+"Mod+H" = "window-focus-left"
+"Mod+Ctrl+H" = "column-move-left"
+"Mod+Shift+Left" = "output-focus-left"
+"Mod+Shift+Ctrl+Left" = "column-move-to-output-left"
+"Mod+Right" = "window-focus-right"
+"Mod+Ctrl+Right" = "column-move-right"
+"Mod+L" = "window-focus-right"
+"Mod+Ctrl+L" = "column-move-right"
+"Mod+Shift+Right" = "output-focus-right"
+"Mod+Shift+Ctrl+Right" = "column-move-to-output-right"
+"Mod+Up" = "window-focus-up"
+"Mod+Ctrl+Up" = "window-move-up"
+"Mod+K" = "window-focus-up"
+"Mod+Ctrl+K" = "window-move-up"
+"Mod+Shift+Up" = "output-focus-up"
+"Mod+Shift+Ctrl+Up" = "column-move-to-output-up"
+"Mod+Down" = "window-focus-down"
+"Mod+Ctrl+Down" = "window-move-down"
+"Mod+J" = "window-focus-down"
+"Mod+Ctrl+J" = "window-move-down"
+"Mod+Shift+Down" = "output-focus-down"
+"Mod+Shift+Ctrl+Down" = "column-move-to-output-down"
+"Mod+Home" = "column-focus-first"
+"Mod+End" = "column-focus-last"
+"Mod+Ctrl+Home" = "column-move-to-first"
+"Mod+Ctrl+End" = "column-move-to-last"
+"Mod+Shift+V" = "window-focus-switch-floating"
+"Mod+BracketLeft" = "window-consume-or-expel-left"
+"Mod+BracketRight" = "window-consume-or-expel-right"
+"Mod+Comma" = "window-consume-from-right"
+"Mod+Period" = "window-consume-or-expel-right"
+
+# Size and state
+"Mod+R" = "window-cycle-primary-extent"
+"Mod+Shift+R" = "window-cycle-primary-extent-back"
+"Mod+Ctrl+Shift+R" = "window-cycle-secondary-extent"
+"Mod+Minus" = "window-modify-primary-extent -0.1"
+"Mod+Equal" = "window-modify-primary-extent +0.1"
+"Mod+Shift+Minus" = "window-modify-secondary-extent -0.1"
+"Mod+Shift+Equal" = "window-modify-secondary-extent +0.1"
+"Mod+C" = "column-center"
+"Mod+T" = { action = "window-toggle-floating", repeat = false }
+"Mod+F" = { action = "window-toggle-maximize", repeat = false }
+"Mod+Shift+F" = { action = "window-toggle-fullscreen", repeat = false }
+"Mod+M" = { action = "window-toggle-maximize-to-edges", repeat = false }
+"Mod+W" = { action = "column-toggle-tabbed", repeat = false }
+"Mod+O" = { action = "overview-toggle", repeat = false }
+"Mod+Shift+O" = { action = "spawn ~/.config/umbriel/layout-popup overview-toggle spread", repeat = false }
+"Mod+P" = { action = "window-toggle-pinned", repeat = false }
+
+# Workspaces
+"Mod+WheelDown" = "workspace-next"
+"Mod+WheelUp" = "workspace-previous"
+"Mod+Ctrl+WheelDown" = "column-move-to-workspace-next"
+"Mod+Ctrl+WheelUp" = "column-move-to-workspace-previous"
+"Mod+WheelRight" = "window-focus-right"
+"Mod+Ctrl+WheelRight" = "column-move-right"
+"Mod+WheelLeft" = "window-focus-left"
+"Mod+Ctrl+WheelLeft" = "column-move-left"
+"Mod+Shift+WheelDown" = "window-focus-right"
+"Mod+Ctrl+Shift+WheelDown" = "column-move-right"
+"Mod+Shift+WheelUp" = "window-focus-left"
+"Mod+Ctrl+Shift+WheelUp" = "column-move-left"
+"Mod+1" = "workspace-switch --index 1"
+"Mod+Ctrl+1" = "column-move-to-workspace --index 1"
+"Mod+2" = "workspace-switch --index 2"
+"Mod+Ctrl+2" = "column-move-to-workspace --index 2"
+"Mod+3" = "workspace-switch --index 3"
+"Mod+Ctrl+3" = "column-move-to-workspace --index 3"
+"Mod+4" = "workspace-switch --index 4"
+"Mod+Ctrl+4" = "column-move-to-workspace --index 4"
+"Mod+5" = "workspace-switch --index 5"
+"Mod+Ctrl+5" = "column-move-to-workspace --index 5"
+"Mod+6" = "workspace-switch --index 6"
+"Mod+Ctrl+6" = "column-move-to-workspace --index 6"
+"Mod+7" = "workspace-switch --index 7"
+"Mod+Ctrl+7" = "column-move-to-workspace --index 7"
+"Mod+8" = "workspace-switch --index 8"
+"Mod+Ctrl+8" = "column-move-to-workspace --index 8"
+"Mod+9" = "workspace-switch --index 9"
+"Mod+Ctrl+9" = "column-move-to-workspace --index 9"
+"Mod+Tab" = "workspace-focus-last"
+
+# Tools
+"Mod+Z" = { action = "spawn noctalia msg bar-toggle", repeat = false }
+"Mod+MouseMiddle" = { action = "spawn noctalia msg bar-toggle", repeat = false }
+"Mod+G" = { action = "spawn ~/.config/umbriel/record-mode", repeat = false }
+"Mod+Shift+G" = { action = "spawn ~/.local/bin/clip-that", repeat = false }
+"Mod+F12" = { action = "spawn ~/.config/niri/mangohud-toggle", repeat = false }
+"Mod+Alt+M" = { action = "spawn ~/.config/niri/obs-chapter", repeat = false }
+"Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Mod+Ctrl+S" = { action = "spawn noctalia msg screenshot-region", repeat = false }
+"Ctrl+Print" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Mod+Ctrl+Shift+S" = { action = "spawn noctalia msg screenshot-fullscreen", repeat = false }
+"Alt+Print" = { action = "spawn noctalia msg screenshot-window", repeat = false }
+"Ctrl+Alt+Delete" = { action = "session-quit", repeat = false }
+"Mod+Shift+P" = { action = "dpms-off", repeat = false }
+
+# New in Umbriel: cycle layouts, scratchpad (hidden windows)
+"Mod+D" = { action = "spawn ~/.config/umbriel/layout-popup workspace-set-layout toggle", repeat = false }
+"Mod+A" = { action = "scratchpad-toggle", repeat = false }
+"Mod+Shift+A" = { action = "window-toggle-scratchpad", repeat = false }
+
+[[window_rule]]
+blur = true
+
+# Title match keeps Discord pop-outs on the current workspace.
+[[window_rule]]
+match.app_id = "^discord$"
+match.title = '^Discord( Updater)?$| - Discord$'
+default_workspace = "1"
+
+[[window_rule]]
+match.app_id = '^(app|messapp|com\.shaiyon\.messapp)$'
+default_workspace = "1"
+
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = "^[Ss]team$"
+default_workspace = "2"
+
+[[window_rule]]
+match.app_id = "^chimaera$"
+match.title = '^(?!Chimaera achievement$)'
+default_workspace = "2"
+
+[[window_rule]]
+match.app_id = '^(com\.obsproject\.Studio|obs)$'
+match.title = "^OBS"
+default_workspace = "4"
+default_focused = false
+
+[[window_rule]]
+match.app_id = "^steam_app_"
+default_workspace = "2"
+default_focused = true
+default_fullscreen = true
+
+# Games: tearing in fullscreen even when the game does not ask (lower input delay).
+[[window_rule]]
+match.app_id = '^(steam_app_.*|dotnet)$'
+tearing = true
+
+[[window_rule]]
+match.app_id = "dotnet"
+match.title = "^Terraria"
+default_workspace = "2"
+default_focused = true
+default_fullscreen = true
+
+[[window_rule]]
+match.app_id = "^zen$"
+match.title = '^(?!Picture-in-Picture$)'
+default_workspace = "3"
+default_focused = true
+
+[[window_rule]]
+match.title = "^(Picture-in-Picture|Picture in picture)$"
+default_floating = true
+default_position = { x = 20, y = 20, anchor = "bottom_right" }
+
+[[window_rule]]
+match.app_id = '^dev\.noctalia\.Noctalia$'
+default_floating = true
+default_floating_size_px = { width = 1080, height = 920 }
+
+[[window_rule]]
+match.app_id = '^dev\.noctalia\.Umbriel(SharePicker|Shortcuts)$'
+default_floating = true
+default_floating_size_px = { width = 900, height = 640 }
+
+# Share picker: on top and focused, or it opens unseen behind fullscreen games (2026-12-28)
+[[window_rule]]
+match.app_id = '^dev\.noctalia\.UmbrielSharePicker$'
+default_pinned = true
+default_focused = true
+
+[[window_rule]]
+match.app_id = "^steam$"
+match.title = '^(?![Ss]team$)'
+default_floating = true
+
+[[window_rule]]
+match.title = '^notificationtoasts_\d+_desktop$'
+default_floating = true
+default_pinned = true
+default_focused = false
+default_position = { x = 10, y = 10, anchor = "bottom_right" }
+
+# Discord video/stream pop-out as a small corner overlay.
+[[window_rule]]
+match.app_id = "^discord$"
+match.title = '^(?!.* - Discord$)(?!Discord( Updater)?$)'
+default_floating = true
+default_focused = false
+default_floating_size_px = { width = 480, height = 270 }
+default_position = { x = 16, y = 64, anchor = "top_right" }
+opacity = 0.95
+
+# Chimaera achievement pop-up, no frame.
+[[window_rule]]
+match.app_id = "^chimaera$"
+match.title = "^Chimaera achievement$"
+default_floating = true
+default_focused = false
+default_floating_size_px = { width = 360, height = 180 }
+default_position = { x = -20, y = -30, anchor = "top_right" }
+border_width = 0
+corner_radius = 0
+shadow = false
+blur = false
+
+[[layer_rule]]
+match.namespace = '^noctalia-(bar-[^"]+|notification|dock|panel|attached-panel|osd|desktop-widget-[^"]*)$'
+blur = true
+blur_ignore_alpha = 0.4
+blur_popups = true
+
+[[layer_rule]]
+match.namespace = "^noctalia-(notification|dock|panel|attached-panel|osd)$"
+blur_optimized = false
