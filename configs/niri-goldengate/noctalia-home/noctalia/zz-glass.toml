@@ -1,0 +1,7 @@
+# Glass look, read only in the GoldenGate session (NOCTALIA_CONFIG_HOME). Loads after config.toml.
+[bar.default]
+background_opacity = 0.35
+compositor_blur = true
+
+[shell.panel]
+transparency_mode = "glass"

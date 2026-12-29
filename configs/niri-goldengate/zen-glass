@@ -1,0 +1,10 @@
+#!/bin/sh
+# zen-glass true|false: Zen's see-through window. The GoldenGate service sets it on start
+# and clears it on stop, so Zen stays solid in normal niri. Zen reads it when it starts.
+case "$1" in true|false) ;; *) echo "usage: zen-glass true|false" >&2; exit 2 ;; esac
+for p in ~/.config/zen/*.Default\ \(release\); do
+    [ -d "$p" ] || continue
+    touch "$p/user.js"
+    sed -i '/zen\.widget\.linux\.transparency/d' "$p/user.js"
+    echo "user_pref(\"zen.widget.linux.transparency\", $1);" >>"$p/user.js"
+done

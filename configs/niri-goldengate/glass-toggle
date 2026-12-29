@@ -1,0 +1,6 @@
+#!/bin/sh
+# Mod+Alt+G: switch the glass between clear and frosted. niri reloads glass.kdl by itself.
+f=~/.config/niri-goldengate/glass.kdl
+if grep -q 'glass-tint 0.18' "$f" 2>/dev/null; then tint=0.8 name=Frosted; else tint=0.18 name=Clear; fi
+printf '// Written by glass-toggle (Mod+Alt+G).\nblur {\n    glass-tint %s\n}\n' "$tint" >"$f"
+notify-send -a niri -t 1200 "$name glass"

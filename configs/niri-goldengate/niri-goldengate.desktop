@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=GoldenGate
+Comment=niri with liquid glass
+Exec=/home/shaiyon/.local/bin/niri-goldengate-session
+Type=Application
+DesktopNames=niri

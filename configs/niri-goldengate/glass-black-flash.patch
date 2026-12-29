@@ -1,0 +1,129 @@
+diff --git a/src/layout/opening_window.rs b/src/layout/opening_window.rs
+index 5ba97a3..052497f 100644
+--- a/src/layout/opening_window.rs
++++ b/src/layout/opening_window.rs
+@@ -13,6 +13,7 @@ use smithay::utils::{Logical, Point, Rectangle, Scale, Size};
+ 
+ use crate::animation::Animation;
+ use crate::niri_render_elements;
++use crate::render_helpers::background_effect::BackgroundEffectElement;
+ use crate::render_helpers::offscreen::{OffscreenBuffer, OffscreenData, OffscreenRenderElement};
+ use crate::render_helpers::shader_element::ShaderRenderElement;
+ use crate::render_helpers::shaders::{mat3_uniform, ProgramType, Shaders};
+@@ -28,6 +29,7 @@ niri_render_elements! {
+     OpeningWindowRenderElement => {
+         Offscreen = RelocateRenderElement<RescaleRenderElement<OffscreenRenderElement>>,
+         Shader = ShaderRenderElement,
++        BackgroundEffect = RelocateRenderElement<RescaleRenderElement<BackgroundEffectElement>>,
+     }
+ }
+ 
+@@ -44,6 +46,30 @@ impl OpenAnimation {
+         self.anim.is_done()
+     }
+ 
++    /// Transforms a framebuffer effect to follow the default opening animation.
++    ///
++    /// These can't go through the offscreen, which has nothing behind the window to capture.
++    pub fn transform_background_effect(
++        &self,
++        elem: BackgroundEffectElement,
++        geo_size: Size<f64, Logical>,
++        location: Point<f64, Logical>,
++        scale: Scale<f64>,
++    ) -> OpeningWindowRenderElement {
++        let center = geo_size.to_point().downscale(2.);
++        let elem = RescaleRenderElement::from_element(
++            elem,
++            center.to_physical_precise_round(scale),
++            (self.anim.value() / 2. + 0.5).max(0.),
++        );
++        RelocateRenderElement::from_element(
++            elem,
++            location.to_physical_precise_round(scale),
++            Relocate::Relative,
++        )
++        .into()
++    }
++
+     // We can't depend on view_rect here, because the result of window opening can be snapshot and
+     // then rendered elsewhere.
+     pub fn render(
+diff --git a/src/layout/tile.rs b/src/layout/tile.rs
+index 4311e6f..b6a0cf1 100644
+--- a/src/layout/tile.rs
++++ b/src/layout/tile.rs
+@@ -25,6 +25,7 @@ use crate::render_helpers::damage::ExtraDamage;
+ use crate::render_helpers::offscreen::{OffscreenBuffer, OffscreenRenderElement};
+ use crate::render_helpers::renderer::NiriRenderer;
+ use crate::render_helpers::resize::ResizeRenderElement;
++use crate::render_helpers::shaders::{ProgramType, Shaders};
+ use crate::render_helpers::shadow::ShadowRenderElement;
+ use crate::render_helpers::snapshot::RenderSnapshot;
+ use crate::render_helpers::solid_color::{SolidColorBuffer, SolidColorRenderElement};
+@@ -1338,13 +1339,23 @@ impl<W: LayoutElement> Tile<W> {
+ 
+         if let Some(open) = &self.open_animation {
+             let mut ctx = ctx.as_gles();
++            // A custom shader can move the window arbitrarily, so we can't match it.
++            let custom_shader = Shaders::get(ctx.renderer)
++                .program(ProgramType::Open)
++                .is_some();
+             let mut elements = Vec::new();
++            let mut effects = Vec::new();
+             self.render_inner(
+                 ctx.r(),
+                 Point::new(0., 0.),
+                 xray_pos,
+                 focus_ring,
+-                &mut |elem| elements.push(elem),
++                &mut |elem| match elem {
++                    TileRenderElement::BackgroundEffect(
++                        effect @ BackgroundEffectElement::FramebufferEffect(_),
++                    ) if !custom_shader => effects.push(effect),
++                    elem => elements.push(elem),
++                },
+             );
+             match open.render(
+                 ctx.renderer,
+@@ -1357,6 +1368,11 @@ impl<W: LayoutElement> Tile<W> {
+                 Ok((elem, data)) => {
+                     self.window().set_offscreen_data(Some(data));
+                     push(elem.into());
++                    let size = self.animated_tile_size();
++                    for effect in effects {
++                        let elem = open.transform_background_effect(effect, size, location, scale);
++                        push(elem.into());
++                    }
+                     pushed = true;
+                 }
+                 Err(err) => {
+diff --git a/src/render_helpers/shaders/liquid_glass.frag b/src/render_helpers/shaders/liquid_glass.frag
+index 7177d9c..f1da471 100644
+--- a/src/render_helpers/shaders/liquid_glass.frag
++++ b/src/render_helpers/shaders/liquid_glass.frag
+@@ -72,8 +72,12 @@ vec2 calcNormal4(vec2 p, vec2 b, vec4 cr) {
+     return l > 1e-4 ? (g / l) : vec2(0.0, -1.0);
+ }
+ 
++float coverage(vec4 c) {
++    return c.a + bg_color.a * (1.0 - c.a);
++}
++
+ vec3 compositeBg(vec4 c) {
+-    return c.rgb + bg_color.rgb * (1.0 - c.a);
++    return (c.rgb + bg_color.rgb * (1.0 - c.a)) / max(coverage(c), 1e-3);
+ }
+ 
+ vec3 sampleDisp(sampler2D tex, vec2 baseUv, vec2 dispUv) {
+@@ -424,7 +428,9 @@ void main() {
+     glassRgb = clamp(glassRgb, vec3(0.0), vec3(1.0));
+     float fadePresence = smoothstep(0.0, 0.55, fadeFactor);
+     float progPresence = (progressive_blur > 0.5) ? smoothstep(0.0, 0.18, progFactor) : 1.0;
+-    float finalAlpha = insideMask * niri_alpha * fadePresence * progPresence;
++    // Offscreen buffers have nothing behind the window; opaque glass there would show up as black.
++    float finalAlpha = insideMask * niri_alpha * fadePresence * progPresence
++        * coverage(texture2D(tex_sharp, clamp(texCenter, vec2(0.001), vec2(0.999))));
+     vec4 color = vec4(glassRgb * finalAlpha, finalAlpha);
+ 
+ #if defined(DEBUG_FLAGS)

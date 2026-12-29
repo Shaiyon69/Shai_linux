@@ -1,0 +1,107 @@
+// GoldenGate session: the normal niri config plus glass.
+// Glass options live only here; stock niri rejects them.
+include "/home/shaiyon/.config/niri/cfg/animation.kdl"
+include "/home/shaiyon/.config/niri/cfg/autostart.kdl"
+include "/home/shaiyon/.config/niri/cfg/keybinds.kdl"
+include "/home/shaiyon/.config/niri/cfg/input.kdl"
+include "/home/shaiyon/.config/niri/cfg/display.kdl"
+include "/home/shaiyon/.config/niri/cfg/layout.kdl"
+include "/home/shaiyon/.config/niri/cfg/rules.kdl"
+include "/home/shaiyon/.config/niri/cfg/misc.kdl"
+include "/home/shaiyon/.config/niri/noctalia.kdl"
+
+blur {
+    passes 3
+    offset 3.0
+    noise 0.015
+    saturation 1.35
+    liquid-glass true
+    glass-refraction 1.8
+    glass-rims true
+    glass-dark-mode true
+    fade-in-blur true
+}
+
+// glass-tint lives here; Mod+Alt+G switches it.
+include "/home/shaiyon/.config/niri-goldengate/glass.kdl"
+
+// Springy motion, from the fork's docs/examples/apple-animations.kdl.
+animations {
+    workspace-switch { spring damping-ratio=0.92 stiffness=760 epsilon=0.0001; }
+    horizontal-view-movement { spring damping-ratio=0.95 stiffness=680 epsilon=0.0001; }
+    window-movement { spring damping-ratio=0.90 stiffness=820 epsilon=0.0001; }
+    window-resize { spring damping-ratio=0.96 stiffness=780 epsilon=0.0001; }
+    window-open {
+        duration-ms 280
+        curve "cubic-bezier" 0.32 0.72 0.0 1.0
+    }
+    window-close {
+        duration-ms 190
+        curve "cubic-bezier" 0.25 0.1 0.25 1.0
+    }
+    overview-open-close { spring damping-ratio=0.95 stiffness=720 epsilon=0.0001; }
+    config-notification-open-close { spring damping-ratio=0.88 stiffness=920 epsilon=0.001; }
+}
+
+// Same corners on every window; the achievement toast keeps its square shape.
+window-rule {
+    exclude app-id="^chimaera$" title="^Chimaera achievement$"
+    geometry-corner-radius 20
+    clip-to-geometry true
+}
+
+// These apps paint a solid background, so the whole window is made see-through.
+window-rule {
+    match app-id="^discord$" title=" - Discord$"
+    match app-id="^chimaera$"
+    exclude title="^Chimaera achievement$"
+    opacity 0.88
+    draw-border-with-background false
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+// Zen makes its own toolbars see-through (zen-glass); pages stay solid.
+window-rule {
+    match app-id="^zen$"
+    draw-border-with-background false
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+// VSCodium cannot make only its sidebar see-through, so the whole window is, lightly.
+window-rule {
+    match app-id="^codium$"
+    opacity 0.93
+    draw-border-with-background false
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+window-rule {
+    match app-id="^Alacritty$"
+    draw-border-with-background false
+    background-effect {
+        blur true
+        xray false
+    }
+}
+
+layer-rule {
+    match namespace="^noctalia-"
+    exclude namespace="^noctalia-wallpaper"
+    background-effect {
+        xray false
+    }
+}
+
+binds {
+    Mod+Alt+G hotkey-overlay-title="Glass: clear/frosted" { spawn "/home/shaiyon/.config/niri-goldengate/glass-toggle"; }
+    Mod+Return hotkey-overlay-title="Open Terminal: Alacritty" { spawn "alacritty" "-o" "window.opacity=0.45"; }
+}
