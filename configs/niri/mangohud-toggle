@@ -3,6 +3,10 @@
 # fires under niri + xwayland-satellite, so niri sends ":hud;" over MangoHud's
 # control socket instead (config: control=mangohud-%p).
 import socket
+import sys
+
+# "hud" shows/hides the overlay, "logging" starts/stops a benchmark recording
+command = sys.argv[1] if len(sys.argv) > 1 else "hud"
 
 names = set()
 with open("/proc/net/unix") as f:
@@ -15,7 +19,7 @@ for name in names:
     s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
         s.connect("\0" + name)
-        s.sendall(b":hud;")
+        s.sendall(f":{command};".encode())
     except OSError:
         pass  # socket busy or game gone
     finally:

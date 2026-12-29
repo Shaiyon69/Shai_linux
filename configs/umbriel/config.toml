@@ -202,6 +202,7 @@ delay_ms = 0
 "Mod+G" = { action = "spawn ~/.config/umbriel/record-mode", repeat = false }
 "Mod+Shift+G" = { action = "spawn ~/.local/bin/clip-that", repeat = false }
 "Mod+F12" = { action = "spawn ~/.config/niri/mangohud-toggle", repeat = false }
+"Mod+Shift+F12" = { action = "spawn ~/.config/niri/mangohud-toggle logging", repeat = false }
 "Mod+Alt+M" = { action = "spawn ~/.config/niri/obs-chapter", repeat = false }
 "Print" = { action = "spawn noctalia msg screenshot-region", repeat = false }
 "Mod+Ctrl+S" = { action = "spawn noctalia msg screenshot-region", repeat = false }
@@ -250,6 +251,22 @@ match.app_id = "^steam_app_"
 default_workspace = "2"
 default_focused = true
 default_fullscreen = true
+
+# Native Linux games and Minecraft: no steam_app_ name, so listed by window name (2026-12-29).
+[[window_rule]]
+match.app_id = '^([Hh]ollow [Kk]night|[Cc]ore ?[Kk]eeper|[Bb]uckshot|[Ss]tardew|[Oo]xygen ?[Nn]ot|[Mm]inecraft)'
+default_workspace = "2"
+default_focused = true
+default_fullscreen = true
+tearing = true
+
+# Any other window that tells the compositor it is a game.
+[[window_rule]]
+match.content_type = "game"
+default_workspace = "2"
+default_focused = true
+default_fullscreen = true
+tearing = true
 
 # Games: tearing in fullscreen even when the game does not ask (lower input delay).
 [[window_rule]]
