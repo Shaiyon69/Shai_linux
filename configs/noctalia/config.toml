@@ -37,6 +37,11 @@ capsule_thickness = 0.6
 # Fully round pill ends and icon circles.
 capsule_radius = 100
 
+# No bar on the tablet second screen (UScreen).
+[bar.default.monitor.tablet]
+match = "UScreen"
+enabled = false
+
 # Stacked hour and minute on the vertical bar.
 [widget.clock]
 vertical_format = "{:%H\n%M}"
@@ -195,6 +200,11 @@ input_path = "templates/zen-userChrome.css"
 output_path = "$XDG_CACHE_HOME/shaiyon-theme/zen-userChrome.css"
 post_hook = "sh ${XDG_CONFIG_HOME:-$HOME/.config}/noctalia/templates/zen-apply.sh"
 
+# Discord (Vencord): community "Midnight" style. Restart Discord if new colors do not show.
+[theme.templates.user.vencord]
+input_path = "templates/discord-midnight.css"
+output_path = "$XDG_CONFIG_HOME/Vencord/themes/noctalia.theme.css"
+
 # VSCodium: the local "Noctalia" theme extension. Reload the window to see a change.
 [theme.templates.user.vscodium]
 input_path = "templates/vscodium-theme.json"
@@ -242,3 +252,11 @@ enabled = true
 kind = "path"
 location = "~/.config/noctalia/plugins-local"
 name = "local"
+
+# The login screen shows the desktop wallpaper. DVI is the tablet, which has its own.
+[hooks]
+wallpaper_changed = 'f=/usr/share/sddm/themes/shai_niri/wallpaper.jpg; case "$NOCTALIA_WALLPAPER_CONNECTOR" in DVI*) ;; *) if [ -w "$f" ] && [ -f "$NOCTALIA_WALLPAPER_PATH" ]; then cp "$NOCTALIA_WALLPAPER_PATH" "$f"; fi ;; esac'
+
+# Without this the picker and /wall list everything in ~/Pictures, screenshots included.
+[wallpaper]
+directory = "/home/shaiyon/Pictures/Wallpapers"

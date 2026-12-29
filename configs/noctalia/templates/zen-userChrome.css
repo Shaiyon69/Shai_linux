@@ -16,3 +16,11 @@
   --arrowpanel-background: {{ colors.surface_container.default.hex }} !important;
   --arrowpanel-color: {{ colors.on_surface.default.hex }} !important;
 }
+
+/* GoldenGate session only (zen-glass turns the pref on): see-through toolbars. */
+@media -moz-pref("zen.widget.linux.transparency") {
+  :root, #main-window {
+    --zen-main-browser-background: color-mix(in srgb, {{ colors.surface.default.hex }} 50%, transparent) !important;
+    --zen-main-browser-background-toolbar: color-mix(in srgb, {{ colors.surface.default.hex }} 50%, transparent) !important;
+  }
+}
