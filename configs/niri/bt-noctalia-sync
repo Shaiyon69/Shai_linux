@@ -1,0 +1,13 @@
+#!/bin/sh
+# MT7921 Bluetooth needs ~30 s to set up after boot. Noctalia starts first, misses the adapter
+# and shows Bluetooth as off. Wait for the adapter, then restart Noctalia once if it is still wrong. (2026-11-26)
+for _ in $(seq 90); do
+    bluetoothctl show 2>/dev/null | grep -q 'Powered: yes' && break
+    sleep 1
+done
+sleep 2
+if [ "$(noctalia msg bluetooth-status 2>/dev/null)" = off ] && bluetoothctl show | grep -q 'Powered: yes'; then
+    pkill -x noctalia
+    sleep 1
+    exec noctalia
+fi

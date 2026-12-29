@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+# Show/hide MangoHud in running games. The game-side Shift_R+F12 hotkey never
+# fires under niri + xwayland-satellite, so niri sends ":hud;" over MangoHud's
+# control socket instead (config: control=mangohud-%p).
+import socket
+
+names = set()
+with open("/proc/net/unix") as f:
+    for line in f:
+        path = line.split()[-1]
+        if path.startswith("@mangohud-"):
+            names.add(path[1:])
+
+for name in names:
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        s.connect("\0" + name)
+        s.sendall(b":hud;")
+    except OSError:
+        pass  # socket busy or game gone
+    finally:
+        s.close()
