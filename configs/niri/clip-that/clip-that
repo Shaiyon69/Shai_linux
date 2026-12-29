@@ -1,0 +1,147 @@
+#!/usr/bin/python3
+"""Say "clip that" to save the last 60 seconds to ~/Videos/Clips.
+
+clip-that              toggle on/off (systemd user service)
+clip-that run          what the service runs
+clip-that saved FILE   called by gpu-screen-recorder after a save
+clip-that test WAV     print what is heard in a 16 kHz mono wav
+Audio stays in memory on this PC; only saved clips are written to disk.
+"""
+import array, io, json, os, re, signal, subprocess, sys, time, urllib.request, wave
+
+HOME = os.path.expanduser("~")
+CLIPS = f"{HOME}/Videos/Clips"
+MODEL = f"{HOME}/.local/share/whisper.cpp/ggml-base.bin"
+DING = "/usr/share/sounds/freedesktop/stereo/complete.oga"
+PORT = 8177
+RATE = 16000
+STEP = RATE * 2 * 6 // 10      # bytes in 0.6 s
+WINDOW = RATE * 2 * 24 // 10   # bytes in 2.4 s
+LOUD = 350                     # lowest RMS that counts as speech (max 32767)
+COOLDOWN = 8                   # seconds
+PHRASE = re.compile(r"\b(?:[ckf]lip(?:ped|s)?|click)\W+(?:that|dat)\b|\b[ck]lip\W+(?:it|this)\b", re.I)
+
+
+def is_phrase(text):
+    return bool(PHRASE.search(text))
+
+
+def rms(pcm):
+    s = array.array("h", pcm)
+    return (sum(x * x for x in s[::4]) / max(1, len(s[::4]))) ** 0.5
+
+
+def hear(pcm):
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(pcm)
+    b = "clipthatboundary"
+    body = (f'--{b}\r\nContent-Disposition: form-data; name="response_format"\r\n\r\njson\r\n'
+            f'--{b}\r\nContent-Disposition: form-data; name="file"; filename="a.wav"\r\n\r\n').encode()
+    body += buf.getvalue() + f"\r\n--{b}--\r\n".encode()
+    req = urllib.request.Request(f"http://127.0.0.1:{PORT}/inference", body,
+                                 {"Content-Type": f"multipart/form-data; boundary={b}"})
+    with urllib.request.urlopen(req, timeout=5) as r:
+        return json.load(r).get("text", "")
+
+
+def hits(chunks):
+    """Yield the heard text each time the phrase shows up."""
+    window, quiet_until, was_loud, t = b"", 0.0, False, 0.0
+    levels = []
+    for chunk in chunks:
+        t += 0.6
+        window = (window + chunk)[-WINDOW:]
+        level = rms(chunk)
+        levels = (levels + [level])[-50:]      # 30 s
+        floor = sorted(levels)[len(levels) // 10]   # steady mic noise
+        loud = level > max(LOUD, 1.6 * min(floor, 1000))
+        check, was_loud = loud or was_loud, loud   # one more look after speech ends
+        if not check or t < quiet_until:
+            continue
+        text = hear(window)
+        if is_phrase(text):
+            quiet_until, window = t + COOLDOWN, b""
+            yield t, text.strip()
+
+
+def start_whisper():
+    p = subprocess.Popen(["nice", "-n", "10", "whisper-server", "-m", MODEL, "-ng", "-t", "4", "-l", "en",
+                          "-ac", "256", "-bs", "1", "-bo", "1", "-nf", "--host", "127.0.0.1", "--port", str(PORT)],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    for _ in range(60):
+        if p.poll() is not None:
+            sys.exit("whisper-server stopped (port 8177 in use?)")
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{PORT}/", timeout=1)
+            return p
+        except OSError:
+            time.sleep(0.5)
+    p.kill()
+    sys.exit("whisper-server did not start")
+
+
+def notify(text):
+    subprocess.run(["notify-send", "-a", "Clip that", "-t", "2500", text])
+
+
+def run():
+    os.makedirs(CLIPS, exist_ok=True)
+    monitor = subprocess.run(["gpu-screen-recorder", "--list-monitors"], capture_output=True, text=True).stdout
+    monitor = monitor.split("\n")[0].split("|")[0]
+    if not monitor:
+        sys.exit("no monitor found")
+    start_whisper()
+    gsr = subprocess.Popen(["gpu-screen-recorder", "-w", monitor, "-c", "mp4", "-k", "hevc", "-f", "60",
+                            "-bm", "cbr", "-q", "40000", "-v", "no", "-r", "60", "-replay-storage", "ram", "-ac", "aac",
+                            "-a", "default_output|default_input", "-a", "default_output", "-a", "default_input",
+                            "-sc", f"{HOME}/.local/share/clip-that/saved", "-o", CLIPS])
+    mic = subprocess.Popen(["parec", "-d", "@DEFAULT_SOURCE@", "--format=s16le", f"--rate={RATE}",
+                            "--channels=1", "--latency-msec=100"], stdout=subprocess.PIPE)
+    time.sleep(2)
+    if gsr.poll() is not None:
+        notify("Clip that could not start the recorder")
+        sys.exit("gpu-screen-recorder stopped")
+    notify('Clip that is ON: say "clip that"')
+
+    def chunks():
+        while True:
+            c = mic.stdout.read(STEP)
+            if len(c) < STEP:
+                sys.exit("microphone stopped")
+            if gsr.poll() is not None:
+                sys.exit("gpu-screen-recorder stopped")
+            yield c
+
+    for _, text in hits(chunks()):
+        print("clip:", text, flush=True)
+        gsr.send_signal(signal.SIGUSR1)
+
+
+def main():
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "toggle"
+    if cmd == "run":
+        run()
+    elif cmd == "saved":
+        # A sound, not a popup: OBS records the screen, so a popup would be in the video.
+        print("saved:", sys.argv[2], flush=True)
+        subprocess.run(["pw-play", DING])
+    elif cmd == "test":
+        assert is_phrase("Clip that!") and is_phrase("yo, clip dat") and not is_phrase("click this button")
+        with wave.open(sys.argv[2]) as w:
+            assert (w.getframerate(), w.getnchannels(), w.getsampwidth()) == (RATE, 1, 2), "need 16 kHz mono s16"
+            pcm = w.readframes(w.getnframes())
+        p = start_whisper()
+        try:
+            for t, text in hits(pcm[i:i + STEP] for i in range(0, len(pcm), STEP)):
+                print(f"{t:.1f}s  {text}")
+        finally:
+            p.kill()
+    else:
+        on = subprocess.run(["systemctl", "--user", "is-active", "-q", "clip-that"]).returncode == 0
+        subprocess.run(["systemctl", "--user", "stop" if on else "start", "clip-that"])
+        if on:
+            notify("Clip that is OFF")
+
+
+main()

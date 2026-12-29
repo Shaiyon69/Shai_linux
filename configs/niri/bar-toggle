@@ -5,7 +5,7 @@
 w() { niri msg -j focused-window | jq -r '.layout.tile_size[0] // empty'; }
 id=$(niri msg -j focused-window | jq -r '.id // empty')
 before=$(w)
-noctalia msg bar-toggle >/dev/null
+noctalia msg "${1:-bar-toggle}" >/dev/null
 # Snap as soon as niri has applied the new space (max 0.3 s) instead of a fixed wait.
 i=0; while [ "$(w)" = "$before" ] && [ $i -lt 15 ]; do sleep 0.02; i=$((i+1)); done
 ws=$(niri msg -j workspaces | jq -r '.[] | select(.is_focused) | .id')

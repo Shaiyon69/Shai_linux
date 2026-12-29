@@ -23,6 +23,15 @@ input {
         //accel-speed 0.0
     }
 
+    // Touch and pen from the tablet (UScreen) land on the tablet's own screen.
+    touch {
+        map-to-output "PNP(USC) UScreen 0x00000001"
+    }
+
+    tablet {
+        map-to-output "PNP(USC) UScreen 0x00000001"
+    }
+
     focus-follows-mouse // Automatically focus windows under the mouse pointer
     workspace-auto-back-and-forth // Enable workspace back & forth switching
 }

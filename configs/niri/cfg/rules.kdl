@@ -1,3 +1,46 @@
+// ────────────── Workspaces per app ──────────────
+// Order = number: Mod+1 chat, Mod+2 games, Mod+3 web, Mod+4 OBS. Anything not listed opens on the current workspace.
+workspace "chat"
+workspace "games"
+workspace "web"
+workspace "obs"
+
+// Title match keeps Discord pop-outs on the current workspace.
+window-rule {
+    match app-id="^discord$" title=r#"^Discord( Updater)?$| - Discord$"#
+    match app-id=r#"^(app|messapp|com\.shaiyon\.messapp)$"#
+    open-on-workspace "chat"
+}
+
+window-rule {
+    match app-id="^steam$" title="^[Ss]team$"
+    match app-id="^chimaera$"
+    exclude title="^Chimaera achievement$"
+    open-on-workspace "games"
+}
+
+// OBS opens in the background on its own workspace.
+window-rule {
+    match app-id=r#"^(com\.obsproject\.Studio|obs)$"# title="^OBS"
+    open-on-workspace "obs"
+    open-focused false
+}
+
+// Games jump to the games workspace when they start.
+window-rule {
+    match app-id="^steam_app_"
+    match app-id="dotnet" title="^Terraria"
+    open-on-workspace "games"
+    open-focused true
+}
+
+window-rule {
+    match app-id="^zen$"
+    exclude title="^Picture-in-Picture$"
+    open-on-workspace "web"
+    open-focused true
+}
+
     window-rule {
         geometry-corner-radius 10 // Set every window radius to 10
         clip-to-geometry true

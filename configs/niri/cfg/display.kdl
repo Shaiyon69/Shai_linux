@@ -5,9 +5,16 @@
 // This block only matches one specific monitor, so it does nothing on others.
 // The installer never replaces this file if you already have one.
 
-output "HKC OVERSEAS LIMITED 24E4 0000000000001" {
-    mode "1920x1080@165.001"
+output "Xiaomi Corporation Mi Monitor Unknown" {
+    mode "1920x1080@240.000"
     scale 1
-    // FreeSync always on.
-    variable-refresh-rate
+    position x=0 y=0
+    // FreeSync only while a game window (rules.kdl) is shown; always-on flickered on the desktop.
+    variable-refresh-rate on-demand=true
+}
+
+// Tablet as a USB second screen (UScreen, 2026-12-27).
+output "PNP(USC) UScreen 0x00000001" {
+    scale 1
+    position x=1920 y=280  // bottom edges level (1080 - 800)
 }
