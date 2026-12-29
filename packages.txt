@@ -1,8 +1,5 @@
-# Desktop
-niri
+# Desktop (niri and Umbriel have their own lists)
 noctalia
-xwayland-satellite
-xdg-desktop-portal-gnome
 xdg-desktop-portal-gtk
 gnome-keyring
 wl-clipboard

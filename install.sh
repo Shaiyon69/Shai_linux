@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# shai_niri installer: niri + Noctalia desktop, Alacritty, fish and fastfetch configs.
+# shai_niri installer: niri and/or Umbriel with Noctalia, Alacritty, fish and fastfetch configs.
 #
 #   curl -fsSL https://raw.githubusercontent.com/Shaiyon69/shai_niri/main/install.sh | bash
 #
@@ -24,6 +24,7 @@ INSTALL_PACKAGES=1
 RELOAD=1
 LOGIN_THEME=1
 ONLY_LOGIN_THEME=0
+DESKTOP=""
 
 # Named to load last in sddm.conf.d, so it beats files such as kde_settings.conf.
 LOGIN_THEME_DIR="/usr/share/sddm/themes/shai_niri"
@@ -45,6 +46,7 @@ usage() {
     cat <<'EOF'
 Usage: install.sh [options]
 
+  --desktop NAME  Install niri, umbriel or both (asks if not given; niri with --yes)
   --dry-run       Show what would change, without changing anything
   --yes           Don't ask for confirmation
   --no-packages   Only install config files, skip pacman
@@ -61,6 +63,14 @@ EOF
 parse_args() {
     while [ $# -gt 0 ]; do
         case "$1" in
+            --desktop)
+                DESKTOP="${2:-}"
+                case "$DESKTOP" in
+                    niri | umbriel | both) ;;
+                    *) die "--desktop needs niri, umbriel or both" ;;
+                esac
+                shift
+                ;;
             --dry-run) DRY_RUN=1 ;;
             --yes) ASSUME_YES=1 ;;
             --no-packages) INSTALL_PACKAGES=0 ;;
@@ -125,6 +135,30 @@ locate_source() {
     SOURCE_DIR="$WORK_DIR/repo"
 }
 
+wants() {
+    [ "$DESKTOP" = "$1" ] || [ "$DESKTOP" = both ]
+}
+
+choose_desktop() {
+    local answer
+    if [ -z "$DESKTOP" ]; then
+        DESKTOP=niri
+        # stdin is the script itself when piped from curl, so ask on the terminal.
+        if [ "$ASSUME_YES" -eq 0 ] && { exec 3</dev/tty; } 2>/dev/null; then
+            printf 'Which desktop?\n  1) niri\n  2) Umbriel\n  3) both\nChoose [1]: ' >/dev/tty
+            read -r answer <&3 || die "cancelled, nothing was changed"
+            exec 3<&-
+            case "$answer" in
+                "" | 1) DESKTOP=niri ;;
+                2) DESKTOP=umbriel ;;
+                3) DESKTOP=both ;;
+                *) die "choose 1, 2 or 3; nothing was changed" ;;
+            esac
+        fi
+    fi
+    info "Desktop: $DESKTOP"
+}
+
 # Build the final files in a temp folder that mirrors where they'll go, so they
 # can be validated together before anything on the system is touched.
 stage_files() {
@@ -132,8 +166,23 @@ stage_files() {
     mkdir -p "$STAGE_DIR/config" "$STAGE_DIR/state/noctalia" "$STAGE_DIR/data/shai_niri"
 
     cp -r "$SOURCE_DIR/configs/." "$STAGE_DIR/config/"
+    # Personal setups kept in the repo; they need software this installer doesn't add.
+    rm -rf "$STAGE_DIR/config/niri-goldengate" "$STAGE_DIR/config/sunshine"
+    wants umbriel || rm -rf "$STAGE_DIR/config/umbriel"
+    if ! wants niri; then
+        # The Umbriel config uses these three scripts from the niri folder.
+        find "$STAGE_DIR/config/niri" -type f ! -name bt-noctalia-sync \
+            ! -name mangohud-toggle ! -name obs-chapter -delete
+    fi
     cp -r "$SOURCE_DIR/data/." "$STAGE_DIR/data/"
     cp "$SOURCE_DIR/assets/wallpaper.jpg" "$STAGE_DIR/data/shai_niri/wallpaper.jpg"
+
+    # Some configs need absolute paths, so point them at this user's home.
+    local home_escaped file
+    home_escaped="$(printf '%s' "$HOME" | sed 's/[&|\\]/\\&/g')"
+    while read -r file; do
+        sed -i "s|/home/shaiyon/|$home_escaped/|g" "$file"
+    done < <(grep -rlI '/home/shaiyon/' "$STAGE_DIR/config" || true)
 
     local wallpaper="$DATA_DIR/shai_niri/wallpaper.jpg" escaped
     escaped="$(printf '%s' "$wallpaper" | sed 's/[&|\\]/\\&/g')"
@@ -147,8 +196,11 @@ stage_files() {
 
     # Monitor settings belong to the machine, so an existing file always wins.
     local display="$CONFIG_DIR/niri/cfg/display.kdl"
-    if [ -f "$display" ]; then
+    if wants niri && [ -f "$display" ]; then
         cp "$display" "$STAGE_DIR/config/niri/cfg/display.kdl"
+    fi
+    if wants umbriel && grep -q '^\[output' "$CONFIG_DIR/umbriel/config.toml" 2>/dev/null; then
+        warn "your Umbriel config.toml has monitor settings and will be replaced (with a backup); move them to $CONFIG_DIR/umbriel/display.toml to keep them"
     fi
 }
 
@@ -204,14 +256,16 @@ install_login_theme() {
 
 find_missing_packages() {
     local pkg
-    local wanted=()
+    local wanted=() lists=("$SOURCE_DIR/packages.txt")
+    if wants niri; then lists+=("$SOURCE_DIR/packages-niri.txt"); fi
+    if wants umbriel; then lists+=("$SOURCE_DIR/packages-umbriel.txt"); fi
     while read -r pkg; do
         pkg="${pkg%%#*}"
         pkg="${pkg//[[:space:]]/}"
         if [ -n "$pkg" ]; then
             wanted+=("$pkg")
         fi
-    done <"$SOURCE_DIR/packages.txt"
+    done < <(cat "${lists[@]}")
 
     # The fish config loads CachyOS's defaults when they're available.
     if [ "$(os_field ID)" = "cachyos" ]; then
@@ -298,7 +352,9 @@ install_packages() {
 validate_staged() {
     local output
 
-    if command -v niri >/dev/null 2>&1; then
+    if ! wants niri; then
+        :
+    elif command -v niri >/dev/null 2>&1; then
         if ! output="$(niri validate -c "$STAGE_DIR/config/niri/config.kdl" 2>&1)"; then
             printf '%s\n' "$output" >&2
             die "the niri config failed validation, nothing was changed"
@@ -307,6 +363,19 @@ validate_staged() {
     else
         [ "$DRY_RUN" -eq 1 ] || die "niri isn't installed, so the config can't be validated"
         warn "niri isn't installed yet, skipping its validation"
+    fi
+
+    if ! wants umbriel; then
+        :
+    elif command -v umbriel >/dev/null 2>&1; then
+        if ! output="$(umbriel config validate -c "$STAGE_DIR/config/umbriel/config.toml" 2>&1)"; then
+            printf '%s\n' "$output" >&2
+            die "the Umbriel config failed validation, nothing was changed"
+        fi
+        info "Umbriel config is valid"
+    else
+        [ "$DRY_RUN" -eq 1 ] || die "umbriel isn't installed, so the config can't be validated"
+        warn "umbriel isn't installed yet, skipping its validation"
     fi
 
     if command -v noctalia >/dev/null 2>&1; then
@@ -341,7 +410,7 @@ install_files() {
         fi
     done < <(staged_files)
 
-    mkdir -p "$HOME/Pictures/Screenshots"
+    mkdir -p "$HOME/Pictures/Screenshots" "$HOME/Pictures/Wallpapers"
 
     # The presets are already in place, so skip Noctalia's first-run wizard.
     touch "$STATE_DIR/noctalia/.setup-complete"
@@ -375,7 +444,7 @@ speed_up_steam_theme() {
 reload_desktop() {
     [ "$RELOAD" -eq 1 ] || return 0
 
-    # niri watches its own config file. Noctalia needs telling.
+    # niri and Umbriel watch their own config files. Noctalia needs telling.
     if pgrep -x noctalia >/dev/null 2>&1; then
         noctalia msg config-reload >/dev/null 2>&1 || warn "could not reload Noctalia"
         noctalia msg color-scheme-set custom Soft >/dev/null 2>&1 || warn "could not set the Noctalia theme"
@@ -388,9 +457,11 @@ finish() {
     if [ "$(basename "${SHELL:-}")" != "fish" ]; then
         printf '   To make fish your default shell, run: chsh -s /usr/bin/fish\n'
     fi
-    if [ -z "${NIRI_SOCKET:-}" ]; then
-        printf '   Log out, then choose niri on your login screen.\n'
-    fi
+    case "$DESKTOP" in
+        niri) printf '   To use it, choose niri on your login screen.\n' ;;
+        umbriel) printf '   To use it, choose Umbriel on your login screen.\n' ;;
+        both) printf '   To use it, choose niri or Umbriel on your login screen.\n' ;;
+    esac
 }
 
 main() {
@@ -416,6 +487,7 @@ main() {
         return
     fi
 
+    choose_desktop
     stage_files
     find_missing_packages
     show_plan

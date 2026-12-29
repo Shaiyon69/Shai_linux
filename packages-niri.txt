@@ -1,0 +1,4 @@
+# Installed when niri is chosen
+niri
+xwayland-satellite
+xdg-desktop-portal-gnome

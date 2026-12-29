@@ -1,0 +1,3 @@
+# Installed when Umbriel is chosen
+umbriel
+xdg-desktop-portal-umbriel
