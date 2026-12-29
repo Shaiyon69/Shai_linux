@@ -1,0 +1,70 @@
+# My apps, only installed with --apps or a yes at the prompt.
+# Names missing from the repos are installed from the AUR.
+
+# Games
+steam
+umu-launcher
+gamemode
+gamescope
+protonplus
+millennium
+adwsteamgtk
+gale-bin
+nexusmods-app-bin
+openrgb
+linux-wallpaperengine-git
+
+# Chat and music
+discord
+discover-overlay
+spotify-launcher
+spicetify-cli
+
+# Recording and media
+obs-studio
+obs-pipewire-audio-capture
+obs-source-record
+gpu-screen-recorder
+gpu-screen-recorder-ui
+mpv
+loupe
+
+# Craft apps are installed from inside this launcher
+artcraft-launcher-bin
+
+# Internet, phone and files
+varia
+mullvad-browser-bin
+chromium
+proton-vpn-cli
+tailscale
+kdeconnect
+localsend
+sunshine
+rclone
+file-roller
+simple-scan
+
+# Tools
+vscodium
+github-cli
+btop
+btrfs-assistant
+meld
+pavucontrol
+ventoy-bin
+
+# Used by the Noctalia plugins
+scrcpy
+slurp
+hyprpicker
+tesseract
+tesseract-data-eng
+translate-shell
+yt-dlp
+python-wand
+wf-recorder
+win2xcur
+
+# Needed by Chimaera, which the installer downloads from its releases page
+webkit2gtk-4.1

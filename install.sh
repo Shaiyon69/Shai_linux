@@ -25,6 +25,10 @@ RELOAD=1
 LOGIN_THEME=1
 ONLY_LOGIN_THEME=0
 DESKTOP=""
+APPS=""
+
+CHIMAERA_RELEASES="https://api.github.com/repos/Shaiyon69/Skibidevs/releases?per_page=100"
+CHIMAERA_APP="$HOME/Applications/chimaera.appimage"
 
 # Named to load last in sddm.conf.d, so it beats files such as kde_settings.conf.
 LOGIN_THEME_DIR="/usr/share/sddm/themes/shai_niri"
@@ -34,6 +38,8 @@ WORK_DIR=""
 SOURCE_DIR=""
 STAGE_DIR=""
 MISSING_PACKAGES=()
+REPO_APPS=()
+AUR_APPS=()
 
 info() { printf '\033[1;34m::\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m!!\033[0m %s\n' "$*" >&2; }
@@ -47,6 +53,7 @@ usage() {
 Usage: install.sh [options]
 
   --desktop NAME  Install niri, umbriel or both (asks if not given; niri with --yes)
+  --apps          Also install my apps, listed in packages-apps.txt (asks if not given; no with --yes)
   --dry-run       Show what would change, without changing anything
   --yes           Don't ask for confirmation
   --no-packages   Only install config files, skip pacman
@@ -71,6 +78,7 @@ parse_args() {
                 esac
                 shift
                 ;;
+            --apps) APPS=1 ;;
             --dry-run) DRY_RUN=1 ;;
             --yes) ASSUME_YES=1 ;;
             --no-packages) INSTALL_PACKAGES=0 ;;
@@ -85,6 +93,10 @@ parse_args() {
         esac
         shift
     done
+    if [ "$INSTALL_PACKAGES" -eq 0 ]; then
+        [ "$APPS" != 1 ] || die "--apps and --no-packages can't be used together"
+        APPS=0
+    fi
 }
 
 cleanup() {
@@ -157,6 +169,21 @@ choose_desktop() {
         fi
     fi
     info "Desktop: $DESKTOP"
+}
+
+choose_apps() {
+    local answer
+    if [ -z "$APPS" ]; then
+        APPS=0
+        if [ "$ASSUME_YES" -eq 0 ] && { exec 3</dev/tty; } 2>/dev/null; then
+            printf 'Install my apps too (Steam, Discord, OBS, Chimaera and more)? [y/N] ' >/dev/tty
+            read -r answer <&3 || die "cancelled, nothing was changed"
+            exec 3<&-
+            case "$answer" in
+                y | Y | yes | YES) APPS=1 ;;
+            esac
+        fi
+    fi
 }
 
 # Build the final files in a temp folder that mirrors where they'll go, so they
@@ -254,18 +281,17 @@ install_login_theme() {
     info "Login screen installed; it appears the next time SDDM starts"
 }
 
+# Prints the package names in the given lists, without comments and blank lines.
+read_lists() {
+    sed 's/#.*//; s/[[:space:]]//g; /^$/d' "$@"
+}
+
 find_missing_packages() {
     local pkg
     local wanted=() lists=("$SOURCE_DIR/packages.txt")
     if wants niri; then lists+=("$SOURCE_DIR/packages-niri.txt"); fi
     if wants umbriel; then lists+=("$SOURCE_DIR/packages-umbriel.txt"); fi
-    while read -r pkg; do
-        pkg="${pkg%%#*}"
-        pkg="${pkg//[[:space:]]/}"
-        if [ -n "$pkg" ]; then
-            wanted+=("$pkg")
-        fi
-    done < <(cat "${lists[@]}")
+    mapfile -t wanted < <(read_lists "${lists[@]}")
 
     # The fish config loads CachyOS's defaults when they're available.
     if [ "$(os_field ID)" = "cachyos" ]; then
@@ -278,6 +304,96 @@ find_missing_packages() {
             MISSING_PACKAGES+=("$pkg")
         fi
     done
+}
+
+find_missing_apps() {
+    local pkg wanted=()
+    [ "$APPS" -eq 1 ] || return 0
+    mapfile -t wanted < <(read_lists "$SOURCE_DIR/packages-apps.txt")
+    if [ "$(os_field ID)" = "cachyos" ]; then
+        wanted+=(cachyos-gaming-meta)
+    fi
+
+    for pkg in "${wanted[@]}"; do
+        if pacman -Qq "$pkg" >/dev/null 2>&1; then
+            continue
+        elif pacman -Si "$pkg" >/dev/null 2>&1; then
+            REPO_APPS+=("$pkg")
+        else
+            AUR_APPS+=("$pkg")
+        fi
+    done
+}
+
+show_apps_plan() {
+    [ "$APPS" -eq 1 ] || return 0
+    [ "${#REPO_APPS[@]}" -eq 0 ] || info "Apps to install: ${REPO_APPS[*]}"
+    [ "${#AUR_APPS[@]}" -eq 0 ] || info "Apps to install from the AUR: ${AUR_APPS[*]}"
+    if [ -e "$CHIMAERA_APP" ]; then
+        info "Chimaera: already installed"
+    else
+        info "Chimaera: download the latest release to $CHIMAERA_APP"
+    fi
+}
+
+# The desktop is already installed by now, so a failed app only warns.
+install_apps() {
+    [ "$APPS" -eq 1 ] || return 0
+    local pkg helper failed=() flags=(-S --needed) input=/dev/tty
+
+    if [ "${#REPO_APPS[@]}" -gt 0 ]; then
+        info "Installing apps (sudo may ask for your password)"
+        sudo pacman -S --needed --noconfirm "${REPO_APPS[@]}" || failed+=("${REPO_APPS[@]}")
+    fi
+
+    if [ "${#AUR_APPS[@]}" -gt 0 ]; then
+        helper="$(command -v paru || command -v yay || true)"
+        if [ -z "$helper" ] && pacman -Si paru >/dev/null 2>&1; then
+            sudo pacman -S --needed --noconfirm paru || true
+            helper="$(command -v paru || true)"
+        fi
+        if [ -z "$helper" ]; then
+            warn "AUR apps need paru or yay; install one and run this again"
+            failed+=("${AUR_APPS[@]}")
+        else
+            # Without --yes, the helper shows each AUR build script for review.
+            if [ "$ASSUME_YES" -eq 1 ]; then
+                flags+=(--noconfirm)
+                input=/dev/null
+            fi
+            # One at a time, so one broken package doesn't block the others.
+            for pkg in "${AUR_APPS[@]}"; do
+                info "Installing $pkg from the AUR"
+                "$helper" "${flags[@]}" "$pkg" <"$input" || failed+=("$pkg")
+            done
+        fi
+    fi
+
+    install_chimaera || failed+=(chimaera)
+
+    if [ "${#failed[@]}" -gt 0 ]; then
+        warn "these apps were not installed: ${failed[*]}"
+        warn "run the installer again with --apps to retry"
+    fi
+}
+
+install_chimaera() {
+    local url digest file="$WORK_DIR/chimaera.appimage" entry="$DATA_DIR/applications/chimaera.desktop"
+    [ ! -e "$CHIMAERA_APP" ] || return 0
+
+    info "Downloading Chimaera"
+    read -r url digest < <(curl -fsSL "$CHIMAERA_RELEASES" | jq -r '
+        [.[] | select((.tag_name | startswith("chimaera-v")) and (.draft or .prerelease | not))][0].assets[]
+        | select(.name | endswith("amd64.AppImage")) | "\(.browser_download_url) \(.digest)"') || return 1
+    curl -fL --progress-bar -o "$file" "$url" || return 1
+    printf '%s  %s\n' "${digest#sha256:}" "$file" | sha256sum --check --quiet || return 1
+    install -Dm755 "$file" "$CHIMAERA_APP" || return 1
+
+    [ ! -e "$entry" ] || return 0
+    mkdir -p "$(dirname "$entry")" || return 1
+    printf '%s\n' '[Desktop Entry]' 'Type=Application' 'Name=Chimaera' 'Comment=Game launcher' \
+        "Exec=\"$CHIMAERA_APP\"" 'Icon=applications-games' 'Categories=Game;' \
+        'StartupWMClass=chimaera' >"$entry"
 }
 
 target_for() {
@@ -488,9 +604,12 @@ main() {
     fi
 
     choose_desktop
+    choose_apps
     stage_files
     find_missing_packages
+    find_missing_apps
     show_plan
+    show_apps_plan
     show_login_theme_plan
 
     if [ "$DRY_RUN" -eq 1 ]; then
@@ -504,6 +623,7 @@ main() {
     validate_staged
     install_files
     install_login_theme
+    install_apps
     speed_up_steam_theme
     reload_desktop
     finish
