@@ -255,7 +255,7 @@ name = "local"
 
 # The login screen shows the desktop wallpaper. DVI is the tablet, which has its own.
 [hooks]
-wallpaper_changed = 'f=/usr/share/sddm/themes/shai_niri/wallpaper.jpg; case "$NOCTALIA_WALLPAPER_CONNECTOR" in DVI*) ;; *) if [ -w "$f" ] && [ -f "$NOCTALIA_WALLPAPER_PATH" ]; then cp "$NOCTALIA_WALLPAPER_PATH" "$f"; fi ;; esac'
+wallpaper_changed = 'f=/usr/share/sddm/themes/shai_linux/wallpaper.jpg; case "$NOCTALIA_WALLPAPER_CONNECTOR" in DVI*) ;; *) if [ -w "$f" ] && [ -f "$NOCTALIA_WALLPAPER_PATH" ]; then cp "$NOCTALIA_WALLPAPER_PATH" "$f"; fi ;; esac'
 
 # Without this the picker and /wall list everything in ~/Pictures, screenshots included.
 [wallpaper]

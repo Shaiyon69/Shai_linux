@@ -1,10 +1,10 @@
 [SddmGreeterTheme]
-Name=shai_niri
-Description=Login screen for the shai_niri desktop
+Name=shai_linux
+Description=Login screen for the shai_linux desktop
 Type=sddm-theme
 Version=1.0
 MainScript=Main.qml
 ConfigFile=theme.conf
-Theme-Id=shai_niri
+Theme-Id=shai_linux
 Theme-API=2.0
 QtVersion=6

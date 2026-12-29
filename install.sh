@@ -11,12 +11,12 @@
 
 set -euo pipefail
 
-REPO_URL="${SHAI_NIRI_REPO_URL:-https://github.com/Shaiyon69/Shai_linux.git}"
+REPO_URL="${SHAI_LINUX_REPO_URL:-https://github.com/Shaiyon69/Shai_linux.git}"
 
 CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}"
 STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}"
-BACKUP_DIR="$STATE_DIR/shai_niri/backups/$(date +%Y%m%d-%H%M%S)"
+BACKUP_DIR="$STATE_DIR/shai_linux/backups/$(date +%Y%m%d-%H%M%S)"
 
 DRY_RUN=0
 ASSUME_YES=0
@@ -31,8 +31,11 @@ CHIMAERA_RELEASES="https://api.github.com/repos/Shaiyon69/Skibidevs/releases?per
 CHIMAERA_APP="$HOME/Applications/chimaera.appimage"
 
 # Named to load last in sddm.conf.d, so it beats files such as kde_settings.conf.
-LOGIN_THEME_DIR="/usr/share/sddm/themes/shai_niri"
-LOGIN_THEME_CONF="/etc/sddm.conf.d/zz-shai_niri.conf"
+LOGIN_THEME_DIR="/usr/share/sddm/themes/shai_linux"
+LOGIN_THEME_CONF="/etc/sddm.conf.d/zz-shai_linux.conf"
+# Names from before the repo was renamed. The old .conf sorts later, so it would win if left behind.
+OLD_LOGIN_THEME_DIR="/usr/share/sddm/themes/shai_niri"
+OLD_LOGIN_THEME_CONF="/etc/sddm.conf.d/zz-shai_niri.conf"
 
 WORK_DIR=""
 SOURCE_DIR=""
@@ -63,7 +66,7 @@ Usage: install.sh [options]
   -h, --help      Show this help
 
 Files that get replaced are backed up first, to
-~/.local/state/shai_niri/backups/<timestamp>/
+~/.local/state/shai_linux/backups/<timestamp>/
 EOF
 }
 
@@ -190,7 +193,7 @@ choose_apps() {
 # can be validated together before anything on the system is touched.
 stage_files() {
     STAGE_DIR="$WORK_DIR/stage"
-    mkdir -p "$STAGE_DIR/config" "$STAGE_DIR/state/noctalia" "$STAGE_DIR/data/shai_niri"
+    mkdir -p "$STAGE_DIR/config" "$STAGE_DIR/state/noctalia" "$STAGE_DIR/data/shai_linux"
 
     cp -r "$SOURCE_DIR/configs/." "$STAGE_DIR/config/"
     # Personal setups kept in the repo; they need software this installer doesn't add.
@@ -202,7 +205,7 @@ stage_files() {
             ! -name mangohud-toggle ! -name obs-chapter -delete
     fi
     cp -r "$SOURCE_DIR/data/." "$STAGE_DIR/data/"
-    cp "$SOURCE_DIR/assets/wallpaper.jpg" "$STAGE_DIR/data/shai_niri/wallpaper.jpg"
+    cp "$SOURCE_DIR/assets/wallpaper.jpg" "$STAGE_DIR/data/shai_linux/wallpaper.jpg"
 
     # Some configs need absolute paths, so point them at this user's home.
     local home_escaped file
@@ -211,7 +214,7 @@ stage_files() {
         sed -i "s|/home/shaiyon/|$home_escaped/|g" "$file"
     done < <(grep -rlI '/home/shaiyon/' "$STAGE_DIR/config" || true)
 
-    local wallpaper="$DATA_DIR/shai_niri/wallpaper.jpg" escaped
+    local wallpaper="$DATA_DIR/shai_linux/wallpaper.jpg" escaped
     escaped="$(printf '%s' "$wallpaper" | sed 's/[&|\\]/\\&/g')"
     sed "s|__WALLPAPER__|$escaped|g" "$SOURCE_DIR/templates/noctalia-settings.toml" \
         >"$STAGE_DIR/state/noctalia/settings.toml"
@@ -240,13 +243,14 @@ uses_sddm() {
 # SDDM can't read files in a home folder, so the theme carries its own wallpaper.
 stage_login_theme() {
     mkdir -p "$WORK_DIR/login-theme"
-    cp "$SOURCE_DIR"/sddm/shai_niri/* "$WORK_DIR/login-theme/"
+    cp "$SOURCE_DIR"/sddm/shai_linux/* "$WORK_DIR/login-theme/"
     cp "$SOURCE_DIR/assets/wallpaper.jpg" "$WORK_DIR/login-theme/wallpaper.jpg"
-    printf '[Theme]\nCurrent=shai_niri\n' >"$WORK_DIR/login-theme.conf"
+    printf '[Theme]\nCurrent=shai_linux\n' >"$WORK_DIR/login-theme.conf"
 }
 
 login_theme_is_current() {
-    diff -r "$WORK_DIR/login-theme" "$LOGIN_THEME_DIR" >/dev/null 2>&1 &&
+    [ ! -e "$OLD_LOGIN_THEME_CONF" ] && [ ! -e "$OLD_LOGIN_THEME_DIR" ] &&
+        diff -r "$WORK_DIR/login-theme" "$LOGIN_THEME_DIR" >/dev/null 2>&1 &&
         cmp -s "$WORK_DIR/login-theme.conf" "$LOGIN_THEME_CONF"
 }
 
@@ -271,6 +275,10 @@ install_login_theme() {
     if ! sudo install -Dm644 -t "$LOGIN_THEME_DIR" "$WORK_DIR"/login-theme/* ||
         ! sudo install -Dm644 "$WORK_DIR/login-theme.conf" "$LOGIN_THEME_CONF"; then
         warn "could not install the login screen; run install.sh --only-login-theme to retry"
+        return 0
+    fi
+    if ! sudo rm -f "$OLD_LOGIN_THEME_CONF" || ! sudo rm -rf "$OLD_LOGIN_THEME_DIR"; then
+        warn "could not remove the old login screen; run install.sh --only-login-theme to retry"
         return 0
     fi
 
@@ -506,6 +514,16 @@ validate_staged() {
     fi
 }
 
+# Keeps backups made before the repo was renamed next to the new ones.
+move_old_folders() {
+    local dir
+    for dir in "$STATE_DIR" "$DATA_DIR"; do
+        if [ -d "$dir/shai_niri" ] && [ ! -e "$dir/shai_linux" ]; then
+            mv "$dir/shai_niri" "$dir/shai_linux"
+        fi
+    done
+}
+
 install_files() {
     local rel target backed_up=0
 
@@ -621,6 +639,7 @@ main() {
     confirm
     install_packages
     validate_staged
+    move_old_folders
     install_files
     install_login_theme
     install_apps
