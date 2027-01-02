@@ -19,6 +19,10 @@ wallpaper_position = "center"
 grid = true
 grid_columns = 1
 
+# Same folder as niri's screenshot-path; the default is ~/Pictures itself.
+[shell.screenshot]
+directory = "~/Pictures/Screenshots"
+
 [bar.default]
 # Left edge: on 1920x1080 height is scarcer than width, and niri scrolls sideways.
 position = "left"
